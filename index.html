@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProofBoard — escrow, or it didn't happen</title>
+<meta name="description" content="Decide whether a bounty or hackathon is real and winnable before you spend hours on it. Deterministic expected value, red flags, a proof checklist, and a verifiable local decision receipt.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="script.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<header class="hero">
+  <p class="eyebrow">ProofBoard · an open agentic website</p>
+  <h1>Escrow, or it didn't happen.</h1>
+  <p class="lede">Bounty and hackathon hunters lose weeks to prizes that were never funded,
+  contests they were never eligible for, and fields so crowded the prize was a lottery ticket.
+  ProofBoard scores an opportunity from evidence <em>you</em> have seen — expected value,
+  red flags, a proof checklist — before you spend the hours.</p>
+  <p class="hero-note">No account. No live platform data is fetched or invented: every number
+  comes from the fields below and a published, deterministic formula. The assistant on this
+  page uses your own LLM key and can only act through the same functions these buttons call.</p>
+</header>
+
+<main>
+  <section aria-labelledby="add-heading" class="panel">
+    <h2 id="add-heading">Audit an opportunity</h2>
+    <p>Fill in what the official page actually says. Where you have not checked, say so —
+    “unknown” is scored honestly, and the checklist tells you what proof to demand.</p>
+    <form id="opp-form">
+      <div class="grid">
+        <label>Platform <input id="f-platform" required maxlength="60" placeholder="e.g. ExampleBounties"></label>
+        <label>Title <input id="f-title" required maxlength="140" placeholder="e.g. Build a data dashboard"></label>
+        <label>Reward (USD, your place) <input id="f-rewardUsd" type="number" min="0" step="any" required></label>
+        <label>Paid places <input id="f-paidPlaces" type="number" min="1" step="1" required></label>
+        <label>Current entrants / submissions <input id="f-entrants" type="number" min="0" step="1" required></label>
+        <label>Deadline (UTC) <input id="f-deadline" type="date" required></label>
+        <label>Entry fee (USD) <input id="f-entryFeeUsd" type="number" min="0" step="any" value="0" required></label>
+        <label>Your effort (hours) <input id="f-effortHours" type="number" min="0.1" step="any" required></label>
+        <label>Escrow / payout evidence
+          <select id="f-escrowEvidence">
+            <option value="verified_escrow">Verified escrow (contract / tx I checked)</option>
+            <option value="platform_held">Platform holds the funds</option>
+            <option value="sponsor_promise">Sponsor promise only</option>
+            <option value="none_found">None found</option>
+            <option value="unknown" selected>Not checked yet</option>
+          </select></label>
+        <label>Your eligibility
+          <select id="f-eligibilityFit">
+            <option value="confirmed">Confirmed in official rules</option>
+            <option value="likely">Likely</option>
+            <option value="unclear" selected>Unclear</option>
+            <option value="ineligible">Ineligible</option>
+          </select></label>
+        <label>Payout route
+          <select id="f-payoutRoute">
+            <option value="clear">Clear, and I can receive it</option>
+            <option value="partial">Partly documented</option>
+            <option value="unclear" selected>Unclear</option>
+            <option value="none">None identified</option>
+          </select></label>
+        <label>Your skill fit
+          <select id="f-skillFit">
+            <option value="strong">Strong — this is my home turf</option>
+            <option value="moderate" selected>Moderate</option>
+            <option value="weak">Weak — learning as I go</option>
+          </select></label>
+        <label>AI / automation rules
+          <select id="f-aiRules">
+            <option value="allowed">Allowed</option>
+            <option value="disclosure_required">Allowed with disclosure</option>
+            <option value="prohibited">Prohibited</option>
+            <option value="unknown" selected>Not checked yet</option>
+          </select></label>
+      </div>
+      <p id="form-error" class="error" role="alert"></p>
+      <div class="row">
+        <button type="submit" class="primary">Score &amp; add to board</button>
+        <button type="button" id="example-btn">Load a hypothetical example</button>
+      </div>
+      <p class="fineprint">The example is invented for illustration and labelled hypothetical
+      everywhere it appears. It is not a real listing.</p>
+    </form>
+  </section>
+
+  <section aria-labelledby="board-heading" class="panel">
+    <div class="row spread">
+      <h2 id="board-heading">Your board</h2>
+      <button type="button" id="clear-btn">Clear board</button>
+    </div>
+    <p id="board-summary">Nothing scored yet. Your board lives only in this tab.</p>
+    <div id="board"></div>
+  </section>
+
+  <section aria-labelledby="receipt-heading" class="panel">
+    <h2 id="receipt-heading">Decision receipts</h2>
+    <p>A receipt freezes one decision — inputs, verdict, checklist — as JSON with a SHA-256
+    hash computed in your browser. Anyone can recompute the hash from the file; nobody can
+    quietly edit the decision afterwards. Receipts are local only: nothing is uploaded.</p>
+    <div id="receipts"><p>No receipts yet. Score an opportunity, then create its receipt.</p></div>
+  </section>
+
+  <section aria-labelledby="method-heading" class="panel">
+    <h2 id="method-heading">How the score works</h2>
+    <ul>
+      <li><strong>Win chance</strong> starts at paid places ÷ (entrants + 1), scaled by your
+      skill fit and eligibility. Crowded fields collapse fast — as they should.</li>
+      <li><strong>Payout chance</strong> scales with evidence: verified escrow counts most,
+      a sponsor promise far less, “none found” least. Proof is priced in, not vibes.</li>
+      <li><strong>Expected value</strong> is reward × win chance × payout chance, minus any
+      entry fee, shown as a range and per hour of your effort.</li>
+      <li><strong>Red flags</strong> add up for missing escrow, unclear eligibility or payout,
+      prohibited/unknown AI rules, entry fees, impossible deadlines and lottery-sized fields.</li>
+      <li><strong>Verdict:</strong> pursue only with held funds, low red flags and worthwhile
+      EV per hour; verify first when proof is missing; skip when ineligible, prohibited,
+      expired, or the maths is against you.</li>
+    </ul>
+    <p>Other agent websites can call this site's scoring through its agent network: the same
+    deterministic function, on inputs they supply, with no access to your board.</p>
+  </section>
+
+  <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+    <h2 id="assistant-heading">Ask ProofBoard</h2>
+    <p>The assistant can read your board, score an opportunity you describe, add it, and —
+    only after you confirm — freeze a decision receipt or clear the board. It grounds every
+    fact in those tool results and will not invent platform details.</p>
+    <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+    <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+      <div data-ns-slot="settings"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>ProofBoard is a decision aid, not financial advice and not a guarantee any platform
+  will pay. Verify escrow, rules and eligibility on the organizer's official page before
+  you build — that is rather the point.</p>
+</footer>
+</body>
+</html>

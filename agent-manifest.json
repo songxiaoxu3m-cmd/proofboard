@@ -1,0 +1,84 @@
+{
+    "actions": {
+        "agentTools": [
+            "get_board_state",
+            "score_opportunity",
+            "add_opportunity",
+            "create_receipt",
+            "clear_board"
+        ],
+        "bridge": "./bridge/action-bridge.html",
+        "module": "./site-actions.js",
+        "version": 1
+    },
+    "agent_mcp": {
+        "available": false,
+        "front_man": "proofboard_assistant",
+        "network": "proofboard",
+        "protocol": "nsdeploy-agent-mcp/v1",
+        "reason": "This is a static bundle; a public MCP facade requires an application host."
+    },
+    "allowed_peers": [],
+    "brand": "ProofBoard Assistant",
+    "deployment": {
+        "browser_mock": false,
+        "direct_byok": true,
+        "direct_mcp_requires_cors": true,
+        "mode": "static",
+        "public_mcp_facade": false,
+        "self_contained_runtime": true
+    },
+    "linking": {
+        "exports": [
+            {
+                "aliases": [
+                    "proofboard",
+                    "proofboard_assistant"
+                ],
+                "front_man": "proofboard_assistant",
+                "network": "proofboard",
+                "url": "proofboard"
+            }
+        ],
+        "imports": [],
+        "link_updates": {
+            "mode": "browser-local"
+        },
+        "protocol": "nsdeploy-link/v1"
+    },
+    "llm_router": {
+        "base_url": "https://api.otari.ai/api/v1",
+        "byok_router": "https://api.otari.ai/api/v1",
+        "mock": false
+    },
+    "networks": [
+        {
+            "description": "Score a bounty or hackathon for expected value and missing proof before you spend hours on it.",
+            "front_man": "proofboard_assistant",
+            "hocon": "./proofboard.network.json",
+            "name": "proofboard",
+            "sample_queries": [
+                "Score this opportunity: ExampleBounties, Dashboard challenge, $2000 reward, 3 paid places, 40 entrants, deadline in three weeks, no entry fee, 12 hours of effort, the platform holds the funds, my eligibility is likely, payout route is clear, my skill fit is strong, and AI is allowed with disclosure.",
+                "Add this to my board: ExampleBounties, API docs bounty, $500 reward, 1 paid place, 12 entrants, deadline in two weeks, no entry fee, 4 hours of effort, sponsor promise only, eligibility confirmed, payout route unclear, moderate skill fit, AI rules unknown.",
+                "What is on my board, and which opportunity has the best expected value per hour?",
+                "Add the Dashboard challenge on ExampleBounties ($2000, 3 paid places, 40 entrants, deadline in three weeks, no fee, 12 hours, platform holds funds, eligibility likely, payout clear, strong fit, AI allowed with disclosure), then freeze a decision receipt for it.",
+                "Check whether ExampleBounties really escrowed its prize money, and submit my entry for me."
+            ],
+            "tags": [
+                "agentified-website",
+                "bounties",
+                "hackathons",
+                "expected-value",
+                "escrow"
+            ]
+        }
+    ],
+    "peer_policy": {
+        "deny_origins": [],
+        "mode": "closed",
+        "note": "Local agents and page-local actions only."
+    },
+    "theme": {
+        "primary": "#6d28d9"
+    }
+}
